@@ -1,37 +1,39 @@
 # Crimson Eye (3D ASCII + CRT)
 
-Renderowane od zera w Pythonie (`pygame-ce`) szkarłatne oko **3D ASCII w stylu retro CRT**, reagujące organicznie na myszkę, z globalnym **kursorem-duchem** na Hyprlandzie, **10-sekundowym `RAGE MODE`** (śledzenie twarzy z kamerki włączane *wyłącznie* na ten moment, 4 dodatkowe oczy ASCII i spersonalizowane okienka błędów) oraz **dźwiękiem proceduralnym**.
+A 3D ASCII crimson eye rendered from scratch in Python (`pygame-ce`) in a retro CRT style. It organically tracks your mouse, spawns a lagging **ghost cursor** across your desktop during glitches (Hyprland), unleashes a **10-second `RAGE MODE`** with an **on-demand webcam** that locks all 5 eyes onto yours, and generates **procedural horror audio** with zero external audio files.
+
+> **Platform compatibility:** The core eye, mouse tracking inside the window, glitch effects, webcam face tracking, and procedural audio are cross-platform (Linux, Windows, macOS). However, **global cursor tracking, the fullscreen click-through ghost cursor / rage pop-up overlay, and global system cursor hiding are currently Linux / Wayland / Hyprland only** (`hyprctl` + `GtkLayerShell`).
 
 ---
 
-## Główne funkcje
+## Features
 
-- **Gęsty renderer 3D ASCII (`148×62`) + CRT:**
-  - włóknista szkarłatna tęczówka (`256×96`, krypty, pierścień *collarette*, poszarpany brzeg źrenicy),
-  - brudno-blada twardówka (`bone-ivory`) z **rozgałęzionymi, pulsującymi żyłkami 3D** (`220×110`) toczącymi się wraz z obrotem oka,
-  - miękki, wtopiony odblask światła (Blinn-Phong), skanlinie, winieta i poświata,
-  - przełącznik `SHOW_EYELIDS` w `crimson_eye.py` (domyślnie `False` — sama odsłonięta gałka oczna; `True` włącza pełną anatomię powiek, rzęs i kącika łzowego).
-- **Organiczne zachowanie:**
-  - globalne śledzenie kursora przez `hyprctl cursorpos` (z fallbackiem na pozycję wewnątrz okna),
-  - spokojne, rzadkie mruganie w bezczynności (co `8–15 s`), mikrosakkady, rozglądanie się po `~3 s` bezruchu,
-  - kliknięcie w oko = natychmiastowe mrugnięcie i „zryw” źrenicy.
-- **Glitch i globalny kursor-duch:**
-  - gwałtowne potrząsanie myszką lub seria szybkich kliknięć podnosi ukryty poziom stresu i odpala **glitch CRT** (`4.2–6.0 s`, do `7.5 s`),
-  - przezroczysty overlay `GtkLayerShell` (`ghost_overlay.py`, pełny `click-through`) rysuje opóźniony **kursor-duch** na całym monitorze i tymczasowo ukrywa prawdziwy kursor w Hyprlandzie (`cursor:invisible`),
-  - w trakcie glitcha oko blokuje się wzrokiem na widocznym kursorze-duchu.
-- **`RAGE MODE` (`10 s`, blokada wyjścia podczas glitcha):**
-  - próba zamknięcia (`Esc`, `Q` lub `X`) w trakcie glitcha nie zamyka okna i uruchamia `10 s` eskalacji (każda kolejna próba dokłada `+2 s`, z limitem maks. `10 s` pozostałego czasu),
-  - kursor całkowicie znika (prawdziwy i duch),
-  - **kamerka włącza się wyłącznie na czas `RAGE MODE`** (`OpenCV` + `FaceDetectorYN` YuNet, `228 KB`, z rozjaśnianiem ciemnego pokoju) i **wszystkie 5 oczu** (główne + 4 dodatkowe na overlayu) wbija wzrok prosto w Twoje oczy; po `10 s` kamerka natychmiast się wyłącza,
-  - spersonalizowane lokalnie okienka CRT (nazwa użytkownika z `getpass.getuser()`, godzina zależna od pory dnia, czas sesji, licznik prób).
-- **Dźwięk proceduralny (`ProceduralAudio`, zero plików audio):**
-  - ciche buczenie CRT `60 Hz`, atmosferyczny dźwięk obserwacji, bicie serca zsynchronizowane z żyłkami, trzaski radiowe w glitchu oraz sub-bas i dron w `RAGE MODE`.
-- **Spokojne wyjście:**
-  - przy zamknięciu w spokoju oko patrzy jeszcze chwilę na Ciebie, wygasza się z dźwiękiem i wyświetla pożegnalny napis CRT (ponowne `Esc` / `Q` / `X` zamyka natychmiast).
+- **High-density 3D ASCII renderer (`148×62`) + CRT styling:**
+  - fibrous crimson iris (`256×96` procedural texture with crypts, collarette ring, and serrated pupil edge),
+  - dirty pale bone-ivory sclera with **branching, pulsing 3D blood vessels** (`220×110`) anchored on fixed spherical coordinates so they roll naturally with the eyeball,
+  - blended Blinn-Phong cornea catchlight, scanlines, vignette, and ambient glow,
+  - `SHOW_EYELIDS` toggle in `crimson_eye.py` (default `False` — exposed floating eyeball; `True` enables full eyelid anatomy, creases, tear duct caruncle, and curved blinking eyelashes).
+- **Organic behavior:**
+  - global cursor tracking via `hyprctl cursorpos` (automatic fallback to in-window coordinates),
+  - slow, rare autonomous blinking when calm (`8–15 s`), microsaccades, and idle wandering after `~3 s` without movement,
+  - clicking the eye triggers an immediate blink and subtle pupil jolt.
+- **Glitch mode & global ghost cursor:**
+  - frantic mouse shaking or rapid clicking builds hidden stress and triggers a **CRT glitch** (`4.2–6.0 s`, extending up to `7.5 s`),
+  - a transparent `click-through` `GtkLayerShell` overlay (`ghost_overlay.py`) renders a heavy, lagging **ghost cursor** across the whole monitor and temporarily hides the real Hyprland cursor (`cursor:invisible`),
+  - during glitches the eye locks onto the visible lagging ghost cursor rather than the hidden real cursor.
+- **`RAGE MODE` (`10 s`, blocks exit during glitches):**
+  - attempting to close (`Esc`, `Q`, or `X`) during a glitch refuses to exit and triggers a 10-second cinematic escalation (repeated attempts add `+2 s` each, capped at `10 s` remaining),
+  - the cursor vanishes completely (both real and ghost),
+  - **the webcam turns on strictly during `RAGE MODE`** (`OpenCV` + `FaceDetectorYN` YuNet ONNX, `228 KB`, with automatic low-light gamma boost) and **all 5 eyes** (the main eye plus 4 floating overlay eyes) converge on the midpoint between your actual eyes; as soon as `RAGE MODE` ends, the camera is immediately released,
+  - locally personalized CRT pop-up windows (local username via `getpass.getuser()`, current clock time with time-of-day message, session timer, and attempt counter).
+- **Procedural audio (`ProceduralAudio`, zero external files):**
+  - subtle `60 Hz` CRT hum, atmospheric "being watched" ambience (stronger when locked onto your face), heartbeat synced with the vein pulse, radio-static glitch bursts, and a sub-bass hit + rising dread drone in `RAGE MODE`.
+- **Calm exit farewell:**
+  - closing while calm smoothly turns the eye toward you, fades audio and visuals to black, and shows a personalized CRT farewell message (`GOODNIGHT`, `LEAVING ALREADY?`, `SEE YOU SOON`, etc.). Pressing `Esc` / `Q` / `X` again exits immediately.
 
 ---
 
-## Instalacja i uruchomienie
+## Installation & Usage
 
 ```bash
 git clone https://github.com/Hir0nim/crimson-eye.git
@@ -41,18 +43,18 @@ python3 -m venv .venv
 ./.venv/bin/python crimson_eye.py
 ```
 
-### Wymagania opcjonalne (globalny overlay na Hyprland / Wayland)
-`ghost_overlay.py` uruchamia się na systemowym `/usr/bin/python3` i korzysta z:
+### Optional dependencies (global overlay on Hyprland / Wayland)
+`ghost_overlay.py` runs via system `/usr/bin/python3` and uses:
 - `PyGObject` (`gi`) + `Gtk 3.0` + `GtkLayerShell 0.1` + `pycairo`,
-- `hyprctl` (Hyprland `0.57+` Lua API do `cursor:invisible`; starsze wersje mają fallback na `hyprctl keyword`).
+- `hyprctl` (Hyprland `0.57+` Lua API for `cursor:invisible`, with fallback to `hyprctl keyword` on older versions).
 
-Bez nich program nadal działa z lokalnym kursorem-duchem wewnątrz okna.
+Without these, the app still runs cleanly with an in-window ghost cursor and in-window mouse tracking.
 
 ---
 
-## Awaryjne przywrócenie kursora
+## Emergency Cursor Restore
 
-`Ctrl+C` / `SIGTERM` zawsze zamykają program natychmiast i przywracają kursor. Gdyby proces został zabity przez `kill -9` dokładnie w trakcie glitcha lub `RAGE MODE`:
+`Ctrl+C` / `SIGTERM` always exit immediately and restore the cursor. If the process is ever killed with `kill -9` mid-glitch or mid-rage:
 
 ```bash
 hyprctl eval "hl.config({cursor = {invisible = false}})"
@@ -60,9 +62,9 @@ hyprctl eval "hl.config({cursor = {invisible = false}})"
 
 ---
 
-## Opcjonalna reguła dla Hyprland
+## Optional Hyprland Window Rule
 
-Żeby okno zawsze otwierało się jako pływające i wyśrodkowane (`900x700`), dodaj do `~/.config/hypr/hyprland.conf`:
+To always open the window floating and centered (`900x700`), add to `~/.config/hypr/hyprland.conf`:
 
 ```ini
 windowrulev2 = float, title:^(crimson-eye)$
