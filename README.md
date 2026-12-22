@@ -52,6 +52,12 @@ Without these, the app still runs cleanly with an in-window ghost cursor and in-
 
 ---
 
+## Known Limitations / Planned
+
+- **Windows & macOS support for global effects (WIP):** the core app runs cross-platform, but the fullscreen click-through overlay (desktop-wide ghost cursor, 4 extra eyes, rage pop-up windows), global cursor tracking outside the window, and global cursor hiding currently only work on **Linux / Wayland / Hyprland** and are planned to be implemented for Windows.
+
+---
+
 ## Emergency Cursor Restore
 
 `Ctrl+C` / `SIGTERM` always exit immediately and restore the cursor. If the process is ever killed with `kill -9` mid-glitch or mid-rage:
